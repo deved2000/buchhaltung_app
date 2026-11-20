@@ -1,14 +1,36 @@
 WITH auswahl AS (
-    SELECT date_trunc('month', {{DatePicker_month.selectedDate}}::timestamptz AT TIME ZONE 'Europe/Berlin')::date AS monat
+    SELECT date_trunc('month', {{DatePicker_month.selectedDate}}::timestamptz AT TIME ZONE 'Europe/Berlin')::date AS monat,
+           (now() AT TIME ZONE 'Europe/Berlin')::date AS heute
+),
+stichtag AS (
+    -- Monatsende, aber nie später als heute
+    SELECT monat,
+           LEAST((monat + INTERVAL '1 month - 1 day')::date, heute) AS bis
+    FROM auswahl
 ),
 salden AS (
-    SELECT s.konto_name, s.saldo_anfang, s.saldo_ende, s.konto_sid
+    SELECT s.konto_name,
+           s.saldo_anfang,
+           coalesce(k.startsaldo, 0)
+         + coalesce((SELECT sum(e.betrag) FROM einnahme e
+                     WHERE e.fk_konto_sid = k.sid AND e.fk_recordstate_sid = 0
+                       AND e.datum <= st.bis), 0)
+         - coalesce((SELECT sum(a.betrag) FROM ausgabe a
+                     WHERE a.fk_konto_sid = k.sid AND a.fk_recordstate_sid = 0
+                       AND a.datum <= st.bis), 0)
+         + coalesce((SELECT sum(t.betrag) FROM transaktion t
+                     WHERE t.fk_konto_zu_sid = k.sid AND t.fk_recordstate_sid = 0
+                       AND t.datum <= st.bis), 0)
+         - coalesce((SELECT sum(t.betrag) FROM transaktion t
+                     WHERE t.fk_konto_von_sid = k.sid AND t.fk_recordstate_sid = 0
+                       AND t.datum <= st.bis), 0) AS saldo_ende,
+           s.konto_sid
     FROM v_monatssalden s
-    JOIN auswahl a ON s.monat = a.monat
-    JOIN konto k   ON k.sid = s.konto_sid
+    JOIN stichtag st ON s.monat = st.monat
+    JOIN konto k     ON k.sid = s.konto_sid
     WHERE k.fk_recordstate_sid = 0
-      AND (k.validfrom IS NULL OR date_trunc('month', k.validfrom)::date <= a.monat)
-      AND (k.validto   IS NULL OR date_trunc('month', k.validto)::date   >= a.monat)
+      AND (k.validfrom IS NULL OR date_trunc('month', k.validfrom)::date <= st.monat)
+      AND (k.validto   IS NULL OR date_trunc('month', k.validto)::date   >= st.monat)
 )
 SELECT
     konto_name AS "Konto",
@@ -16,13 +38,10 @@ SELECT
     to_char(saldo_ende,   'FM€ 999G999G990D00') AS "akt. Saldo",
     konto_sid
 FROM salden
-
 UNION ALL
-
-SELECT
-    'Gesamt',
-    to_char(SUM(saldo_anfang), 'FM€ 999G999G990D00'),
-    to_char(SUM(saldo_ende),   'FM€ 999G999G990D00'),
-    999999
+SELECT 'Gesamt',
+       to_char(SUM(saldo_anfang), 'FM€ 999G999G990D00'),
+       to_char(SUM(saldo_ende),   'FM€ 999G999G990D00'),
+       999999
 FROM salden
 ORDER BY konto_sid;
