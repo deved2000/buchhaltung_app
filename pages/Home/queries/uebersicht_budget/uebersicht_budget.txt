@@ -10,7 +10,7 @@ einkommen AS (
     FROM gehalt g, params p
     WHERE g.fk_recordstate_sid = 0
       AND g.validfrom <= p.monatsende
-      AND (g.validto IS NULL OR g.validto > p.monatsende)
+      AND (g.validto IS NULL OR g.validto >= p.monatsende)
 ),
 ausgaben AS (
     SELECT
