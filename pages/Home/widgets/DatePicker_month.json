@@ -2,12 +2,12 @@
   "accentColor": "{{appsmith.theme.colors.primaryColor}}",
   "animateLoading": true,
   "borderRadius": "{{appsmith.theme.borderRadius.appBorderRadius}}",
-  "bottomRow": 48,
+  "bottomRow": 52,
   "boxShadow": "none",
   "closeOnSelection": true,
   "dateFormat": "MMMM YYYY",
   "datePickerType": "DATE_PICKER",
-  "defaultDate": "{{ new Date() }}",
+  "defaultDate": "{{ appsmith.store.monat || moment().startOf('month').toISOString() }}",
   "dynamicBindingPathList": [
     {
       "key": "accentColor"
@@ -26,9 +26,16 @@
     },
     {
       "key": "dateFormat"
+    },
+    {
+      "key": "onDateSelected"
     }
   ],
-  "dynamicTriggerPathList": [],
+  "dynamicTriggerPathList": [
+    {
+      "key": "onDateSelected"
+    }
+  ],
   "firstDayOfWeek": "1",
   "isDisabled": false,
   "isLoading": false,
@@ -41,7 +48,7 @@
   "labelStyle": "",
   "labelTextSize": "1.875rem",
   "labelWidth": 5,
-  "leftColumn": 7,
+  "leftColumn": 12,
   "maxDate": "2121-12-31T18:29:00.000Z",
   "maxDynamicHeight": 9000,
   "minDate": "1920-12-31T18:30:00.000Z",
@@ -52,15 +59,16 @@
   "mobileRightColumn": 27,
   "mobileTopRow": 33,
   "needsErrorInfo": false,
+  "onDateSelected": "{{ storeValue('monat', moment(DatePicker_month.selectedDate).startOf('month').toISOString()) }}",
   "parentColumnSpace": 19.8125,
   "parentId": "0",
   "parentRowSpace": 10,
   "renderMode": "CANVAS",
   "responsiveBehavior": "fill",
-  "rightColumn": 30,
+  "rightColumn": 28,
   "shortcuts": false,
   "timePrecision": "None",
-  "topRow": 35,
+  "topRow": 39,
   "type": "DATE_PICKER_WIDGET2",
   "version": 2,
   "widgetId": "3t227gxo4y",

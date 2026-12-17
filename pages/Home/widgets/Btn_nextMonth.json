@@ -1,0 +1,50 @@
+{
+  "animateLoading": true,
+  "borderRadius": "{{appsmith.theme.borderRadius.appBorderRadius}}",
+  "bottomRow": 48,
+  "boxShadow": "none",
+  "buttonColor": "{{appsmith.theme.colors.primaryColor}}",
+  "buttonVariant": "PRIMARY",
+  "dynamicBindingPathList": [
+    {
+      "key": "buttonColor"
+    },
+    {
+      "key": "borderRadius"
+    }
+  ],
+  "dynamicPropertyPathList": [
+    {
+      "key": "onClick"
+    }
+  ],
+  "dynamicTriggerPathList": [
+    {
+      "key": "onClick"
+    }
+  ],
+  "iconName": "chevron-right",
+  "isDisabled": false,
+  "isLoading": false,
+  "isVisible": true,
+  "key": "7wvy902qq8",
+  "leftColumn": 28,
+  "minWidth": 50,
+  "mobileBottomRow": 48,
+  "mobileLeftColumn": 9,
+  "mobileRightColumn": 13,
+  "mobileTopRow": 44,
+  "needsErrorInfo": false,
+  "onClick": "{{ storeValue('monat', moment(DatePicker_month.selectedDate).add(1, 'month').startOf('month').toISOString()) }}",
+  "parentColumnSpace": 20.5625,
+  "parentId": "0",
+  "parentRowSpace": 10,
+  "renderMode": "CANVAS",
+  "responsiveBehavior": "hug",
+  "rightColumn": 32,
+  "topRow": 40,
+  "type": "ICON_BUTTON_WIDGET",
+  "version": 1,
+  "widgetId": "i2r81hq3id",
+  "widgetName": "Btn_nextMonth"
+}
